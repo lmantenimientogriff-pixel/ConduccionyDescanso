@@ -56,6 +56,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{position:sticky;top:
 td{padding:8px 10px;border-bottom:1px solid var(--BO);vertical-align:top}td.nw{white-space:nowrap}td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.sel td{background:#fdf0f0;font-weight:600}
 .tag{display:inline-block;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap;color:#fff}
 .vacio{color:var(--GT);text-align:center;padding:28px 10px}.nota{background:#fdf3e3;border-left:3px solid var(--A);padding:8px 12px;border-radius:4px;font-size:13px;margin:8px 0 0}
+td.mal{position:relative;font-weight:700}td .na{display:block;color:var(--GT);font-size:11px;font-weight:400;white-space:normal}
+.regla{border-left:4px solid;padding:2px 0 2px 9px;margin:2px 0 6px}.regla b{display:block}.regla small{color:var(--GT);display:block;margin:1px 0 4px}
+.okd{color:#157a5a;font-weight:700}.ley{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.ley .btn.on{background:var(--N);color:#fff;border-color:var(--N)}
+.cump .bar{grid-template-columns:minmax(0,190px) minmax(0,1fr) 62px 104px}.cump .t{position:relative;overflow:visible}.cump .mt{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--N)}.cump .j{color:var(--GT);font-size:12.5px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 details summary{cursor:pointer;font-weight:600;padding:4px 0}
 .ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;align-items:center;justify-content:center;padding:14px}.ov.on{display:flex}
 .box{background:#fff;border-radius:10px;padding:20px;width:760px;max-width:100%;max-height:94vh;overflow:auto}.box h2{margin:0 0 8px;font-size:17px}
@@ -67,9 +71,9 @@ textarea{width:100%;border:1px solid var(--BO);border-radius:8px;padding:10px;fo
 .err{color:var(--R);font-size:13px;min-height:19px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--N);color:#fff;padding:12px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:92vw}#toast.on{opacity:1}#toast.ok{background:var(--G)}#toast.err{background:var(--R);color:#fff}
 #carga{display:none;position:fixed;inset:0;background:rgba(244,245,247,.8);z-index:25;align-items:center;justify-content:center;font-weight:600}#carga.on{display:flex}
-@media(max-width:900px){.g2{grid-template-columns:1fr}main{padding:10px 10px 50px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi .v{font-size:21px}.filtros .ms,.filtros select,.msb{flex:1 1 100%;width:100%}.filtros label.fe{flex:1 1 45%}.filtros input[type=date]{width:100%;min-width:0;font-size:16px}.filtros .fin{margin:0;flex:1 1 100%}.bar{grid-template-columns:minmax(0,118px) minmax(0,1fr) 66px}.vd{grid-template-columns:1fr}
+@media(max-width:900px){.g2{grid-template-columns:1fr}main{padding:10px 10px 50px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi .v{font-size:21px}.filtros .ms,.filtros select,.msb{flex:1 1 100%;width:100%}.filtros label.fe{flex:1 1 45%}.filtros input[type=date]{width:100%;min-width:0;font-size:16px}.filtros .fin{margin:0;flex:1 1 100%}.bar{grid-template-columns:minmax(0,118px) minmax(0,1fr) 66px}.vd{grid-template-columns:1fr}.cump .bar{grid-template-columns:minmax(0,104px) minmax(0,1fr) 52px 74px;gap:6px}.cump .j{font-size:11.5px}
 .pre{display:none}.hd{padding:6px 10px;gap:8px}.hd h1{font-size:14px}
-table.resp thead{display:none}table.resp,table.resp tbody,table.resp tr,table.resp td{display:block;width:100%}table.resp tr{padding:10px 12px;border-bottom:1px solid var(--BO)}table.resp td{border:0;padding:2px 0;white-space:normal;text-align:left}table.resp td[data-l]::before{content:attr(data-l) ": ";color:var(--GT)}}
+table.resp thead{display:none}table.resp,table.resp tbody,table.resp tr,table.resp td{display:block;width:100%}table.resp tr{padding:10px 12px;border-bottom:1px solid var(--BO)}table.resp td{border:0;padding:2px 0;white-space:normal;text-align:left}table.resp td.mal{padding:3px 8px}table.resp td[data-l]::before{content:attr(data-l) ": ";color:var(--GT)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -102,6 +106,8 @@ table.resp thead{display:none}table.resp,table.resp tbody,table.resp tr,table.re
 
   <section class="view" id="jor">
     <div class="kpis" id="kJor"></div>
+    <div class="card"><h2>Cumplimiento del descanso diurno por mes</h2><p class="sub" id="nCd"></p><div class="cw"><canvas id="cCd"></canvas></div></div>
+    <div class="card"><h2>Cumplimiento del descanso diurno por chofer</h2><p class="sub">Del mejor al peor. A la derecha: jornadas incumplidas sobre jornadas evaluadas. La línea negra es la meta. Tocá un chofer para ver su evolución.</p><div class="bars cump" id="bCd"></div><p class="nota" id="regCd"></p></div>
     <div class="g2"><div class="card"><h2>Conducción continua promedio por chofer</h2><p class="sub">Tramo más largo del día sin cortar. Máximo permitido: 4h30.</p><div class="bars" id="bCc"></div></div><div class="card"><h2>Jornadas mayores a 14 horas por chofer</h2><p class="sub">Cantidad de jornadas en el período, incluidas las que están dentro de tolerancia.</p><div class="bars" id="b14"></div></div></div>
     <div class="card"><h2>Jornadas mayores a 14 horas por mes</h2><div class="cw"><canvas id="c14"></canvas></div></div>
     <div class="card"><h2>Comentarios</h2><p class="sub" id="nCom"></p><div class="tw"><table class="resp"><thead><tr><th>Fecha</th><th>Chofer</th><th>Comentario</th></tr></thead><tbody id="tCom"></tbody></table></div></div>
@@ -110,6 +116,7 @@ table.resp thead{display:none}table.resp,table.resp tbody,table.resp tr,table.re
   <section class="view" id="cho">
     <div class="kpis" id="kCho"></div>
     <div class="card" id="ficha"></div>
+    <div class="card"><h2>Cumplimiento del descanso diurno por mes</h2><p class="sub" id="nCd2"></p><div class="cw"><canvas id="cCd2"></canvas></div></div>
     <div class="card"><h2>Evolución mensual</h2><p class="sub">Respeta el chofer elegido; muestra todos los meses, sin importar el período.</p><div class="cw"><canvas id="cEvo"></canvas></div></div>
     <div class="g2" id="gCho"></div>
     <div class="g2"><div class="card"><h2>Días de uso por vehículo</h2><p class="sub">Según chofer y período filtrados.</p><div class="bars" id="bVeh"></div></div><div class="card"><h2>Meses con menos de 100 horas</h2><p class="sub" id="nIns"></p><div class="tw" style="max-height:420px"><table><thead><tr><th>Mes</th><th>Chofer</th><th>Horas</th></tr></thead><tbody id="tIns"></tbody></table></div></div></div>
@@ -271,6 +278,23 @@ function mensual(id,R,click){const g=grupo(R,r=>r.m),ms=Object.keys(g).sort();co
   grafico(id,{data:{labels:ms.map(fm),datasets:[{type:'line',label:'Horas de conducción',data:ms.map(m=>Math.round(g[m].reduce((a,r)=>a+(r.ct||0),0)/60)),borderColor:C.R,backgroundColor:C.R,yAxisID:'y1',tension:.25,pointRadius:3},{type:'bar',label:'Km',data:ms.map(m=>Math.round(g[m].reduce((a,r)=>a+r.km,0))),backgroundColor:C.B,yAxisID:'y',borderRadius:3}]},
     options:{onClick:(e,el)=>click&&el.length&&tocarMes(ms[el[0].index]),plugins:{legend:{position:'top'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+nf(c.raw)}}},scales:{x:{grid:{display:false}},y:y('km'),y1:{...y('horas'),position:'right',grid:{display:false}}}}})}
 
+/* ----- Cumplimiento del descanso diurno ----- */
+const META=95, MIN_DESC=40; // meta en %; 45 min con 5 de tolerancia
+const evalD=r=>r.ct>360&&r.dd!==null&&!r.fa, okD=r=>r.dd>=MIN_DESC||noExc().has(r.fila);
+let _ne=null;function noExc(){if(_ne&&_ne.d===D&&_ne.v===D.ver)return _ne.s;_ne={d:D,v:D.ver,s:new Set(D.excesos.filter(e=>/^Descanso diario/.test(e.tipo)&&e.revisado&&e.veredicto==='No es exceso').map(e=>e.fila))};return _ne.s}
+function cump(a){const n=a.filter(evalD),b=n.filter(r=>!okD(r)).length;return{n:n.length,b,p:n.length?(n.length-b)/n.length*100:null}}
+const colM=p=>p>=META?C.G:p>=90?C.A:C.R;
+function evoD(id,nota,P){const uno=F.ch.size>0,nom=F.ch.size===1?[...F.ch][0]:F.ch.size+' choferes',g=grupo(P,r=>r.m),ms=Object.keys(g).sort(),R=m=>cump(g[m].filter(r=>enC(r.ch))),v=ms.map(R),fl=ms.map(m=>cump(g[m]));
+  const pt=v.map(x=>x.p===null?null:Math.round(x.p*10)/10),mn=Math.min(80,...pt.concat(uno?fl.map(x=>x.p):[]).filter(x=>x!==null).map(x=>Math.floor(x/10)*10));
+  $(nota).textContent=(uno?nom+' comparado con la flota. ':'Toda la flota. ')+'Meta: '+META+' %. El eje empieza en '+mn+' %. Tocá un mes para filtrar.';
+  grafico(id,{type:'line',data:{labels:ms.map(fm),datasets:[{label:uno?nom:'Flota',data:pt,borderColor:C.B,backgroundColor:C.B,clip:false,pointBackgroundColor:pt.map(x=>x===null?C.GT:colM(x)),pointBorderColor:'#fff',pointRadius:5,borderWidth:2.5,spanGaps:true,j:v},...(uno?[{label:'Flota',data:fl.map(x=>x.p===null?null:Math.round(x.p*10)/10),borderColor:'#a3a8b3',backgroundColor:'#a3a8b3',borderWidth:2,pointRadius:0,j:fl}]:[]),{label:'Meta '+META+' %',data:ms.map(()=>META),borderColor:C.N,backgroundColor:C.N,borderDash:[6,4],borderWidth:1.5,pointRadius:0}]},
+    options:{onClick:(e,el)=>el.length&&tocarMes(ms[el[0].index]),plugins:{legend:{position:'top',labels:{boxWidth:22,boxHeight:1}},tooltip:{callbacks:{label:c=>{const j=c.dataset.j&&c.dataset.j[c.dataIndex];return c.dataset.label+(j?': '+nf(c.raw,1)+' % ('+j.b+' incumplidas de '+j.n+')':'')}}}},scales:{x:{grid:{display:false}},y:{min:mn,max:100,ticks:{callback:x=>x+' %'}}}}})}
+function barrasD(P){const a=Object.entries(grupo(P,r=>r.ch)).map(([k,z])=>({k,...cump(z)})).filter(x=>x.n).sort((x,y)=>y.p-x.p||y.n-x.n),el=$('bCd'),hay=a.some(x=>en(x.k));
+  el.innerHTML=a.map((x,i)=>'<button class="bar'+(hay?en(x.k)?' sel':' off':'')+'" data-i="'+i+'" title="'+esc(x.k)+': '+nf(x.p,1)+' %, '+x.b+' incumplidas de '+x.n+' jornadas"><span class="n">'+esc(x.k)+'</span><span class="t"><span class="f" style="width:'+x.p+'%;background:'+colM(x.p)+'"></span><span class="mt" style="left:'+META+'%"></span></span><span class="x">'+nf(x.p,1)+' %</span><span class="j"><b>'+x.b+'</b> de '+x.n+' jorn.</span></button>').join('')||'<div class="vacio">Sin jornadas evaluadas para este filtro</div>';
+  el.onclick=e=>{const b=e.target.closest('.bar');if(b)tocarCh(a[+b.dataset.i].k)};
+  $('regCd').textContent='Se evalúan las jornadas con más de 6 h de conducción. Cumple la que tiene 45 minutos de descanso o más, con 5 de tolerancia (desde 40). No entran las que tienen "Falla satelital"; "No es exceso" cuenta como cumplida y "Autorizado", como incumplida.'}
+const kpiD=R=>{const x=cump(R);return ['Cumplimiento descanso diurno',x.p===null?'—':nf(x.p,1)+' %',x.p===null?'':(x.p>=META?'✓ En la meta':'Por debajo de la meta')+' ('+META+' %) · '+nf(x.b)+' incumplidas de '+nf(x.n),x.p===null?'':x.p>=META?'#157a5a':x.p>=90?'#a86400':C.R]};
+
 /* ----- 1. Conducción y Km ----- */
 const vel=a=>{a=sinFalla(a);const h=a.reduce((s,r)=>s+(r.ct||0),0)/60;return h>0?a.reduce((s,r)=>s+r.km,0)/h:null};
 const sumH=a=>a.reduce((s,r)=>s+(r.ct||0),0)/60,sumK=a=>a.reduce((s,r)=>s+r.km,0),en=k=>F.ch.has(k);
@@ -279,7 +303,8 @@ function vKm(P,R){const v=vel(R);kpis('kKm',[['Km recorridos',nf(sumK(R))],['Hor
 
 /* ----- 2. Jornada y Descanso ----- */
 const mas14=a=>sinFalla(a).filter(r=>r.jo>840).length;
-function vJor(P,R){const S=sinFalla(R),n=R.length-S.length;kpis('kJor',[['Jornada promedio',hm(media(S.map(r=>r.jo))),'todas las jornadas'],['Manejo continuo promedio',hm(media(S.map(r=>r.cc)))],['Conducción diaria promedio',hm(media(S.map(r=>r.ct)))],['Descanso máximo promedio',hm(media(S.map(r=>r.dm))),'dentro de la jornada'],['Jornadas mayores a 14 h',nf(mas14(R)),R.length?nf(mas14(R)/R.length*100,1)+' % del total':''],...(n?[['Fuera de promedio',n,'con falla satelital',C.V]]:[])]);
+function vJor(P,R){const S=sinFalla(R),n=R.length-S.length;kpis('kJor',[['Jornada promedio',hm(media(S.map(r=>r.jo))),'todas las jornadas'],['Manejo continuo promedio',hm(media(S.map(r=>r.cc)))],['Conducción diaria promedio',hm(media(S.map(r=>r.ct)))],['Descanso máximo promedio',hm(media(S.map(r=>r.dm))),'dentro de la jornada'],['Jornadas mayores a 14 h',nf(mas14(R)),R.length?nf(mas14(R)/R.length*100,1)+' % del total':''],...(n?[['Fuera de promedio',n,'con falla satelital',C.V]]:[]),kpiD(R)]);
+  evoD('cCd','nCd',P);barrasD(P);
   barras('bCc',porCh(P,a=>media(sinFalla(a).map(r=>r.cc)),hm),C.O,tocarCh,en);barras('b14',porCh(P,mas14,x=>nf(x),x=>x>0),C.R,tocarCh,en);
   const g=grupo(R,r=>r.m),ms=Object.keys(g).sort();grafico('c14',{type:'bar',data:{labels:ms.map(fm),datasets:[{label:'Jornadas mayores a 14 h',data:ms.map(m=>mas14(g[m])),backgroundColor:C.R,borderRadius:3}]},options:{onClick:(e,el)=>el.length&&tocarMes(ms[el[0].index]),plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0}}}}});
   const co=D.comentarios.map(c=>({ch:D.ch0[c[0]],f:c[1],t:c[2]}));D.excesos.forEach(x=>{if(!x.atipico)co.push({ch:x.chofer,f:x.fecha,t:(x.tol?'Dentro de tolerancia: ':'Exceso: ')+x.tipo+'. '+x.detalle+(x.comentario?' Revisión: '+x.comentario:'')})});
@@ -287,15 +312,32 @@ function vJor(P,R){const S=sinFalla(R),n=R.length-S.length;kpis('kJor',[['Jornad
   $('tCom').innerHTML=l.slice(0,300).map(c=>'<tr><td class="nw">'+fd(c.f)+'</td><td class="nw">'+esc(c.ch)+'</td><td>'+esc(c.t)+'</td></tr>').join('')||'<tr><td colspan="3" class="vacio">Sin comentarios para este filtro</td></tr>'}
 
 /* ----- 3. Por chofer ----- */
+/* Regla incumplida -> columna que se marca en el detalle día por día */
+const COLR=[[/^Jornada mayor|^Fin de jornada|^Inicio de jornada/,'jo'],[/continua/,'cc'],[/^Descanso diario/,'dd'],[/^No completa descanso nocturno/,'dm'],[/^Descanso nocturno|^Descanso semanal/,'dn'],[/./,'ct']];
+const colDe=t=>COLR.find(c=>c[0].test(t))[1];
+let FV='todas';
+function verF(v){FV=v;pintar()}
+function ficha(uno,R){const x=D.excesos.filter(e=>e.chofer===uno&&enP(e.fecha)),ef=grupo(x,e=>e.fila),auto=D.autoDesde;
+  const com=grupo(D.comentarios.filter(c=>D.ch0[c[0]]===uno),c=>c[1]);
+  const l=R.slice().sort((a,b)=>b.f.localeCompare(a.f)||b.fila-a.fila),con=l.filter(r=>ef[r.fila]),sin=l.filter(r=>!ef[r.fila]),v=FV==='con'?con:FV==='sin'?sin:l;
+  const c=Object.entries(grupo(x,e=>e.sit)).map(([k,a])=>tag(k+': '+a.length,k)).join(' ');
+  const fila=r=>{const E=ef[r.fila]||[],m={};E.forEach(e=>{const k=colDe(e.tipo);if(!m[k]||e.sit==='Pendiente'||e.sit==='Exceso confirmado')m[k]=SIT[e.sit]});
+    const cel=(k,t)=>{const na=k==='dd'&&r.dd!==null&&r.dd<45&&r.ct!==null&&r.ct<=360;return '<td class="num'+(m[k]?' mal':'')+'" data-l="'+t+'"'+(m[k]?' style="background:'+m[k]+'26;box-shadow:inset 0 0 0 2px '+m[k]+'"':'')+'>'+hm(r[k])+(na?'<span class="na">no aplica: condujo 6 h o menos</span>':'')+'</td>'};
+    const res=E.length?E.map(e=>'<div class="regla" style="border-color:'+(SIT[e.sit]||C.GT)+'"><b>'+esc(e.tipo)+'</b><small>'+esc(e.detalle)+(e.comentario?' <i>'+esc(e.comentario)+'</i>':'')+'</small>'+tag(e.sit,e.sit)+' <button class="btn s" onclick="abrirRev('+D.excesos.indexOf(e)+')">'+(e.gestiona&&SES.user.valida?(e.sit==='Pendiente'?'Gestionar':'Editar'):'Ver')+'</button></div>').join('')
+      :r.f>=auto?(r.ct===null||r.ct<5?'<span style="color:var(--GT)">Sin manejo real: no se controla</span>':'<span class="okd">✓ Sin desvíos</span>')
+      :'<span style="color:var(--GT)">Sin desvío registrado'+(com[r.f]?'<br><small>Comentario del equipo: '+esc(com[r.f].map(z=>z[2]).join(' '))+'</small>':'')+'</span>';
+    return '<tr><td class="nw"><b>'+fd(r.f)+'</b></td><td class="nw" data-l="Unidad">'+esc(r.ve)+'</td><td class="num" data-l="Km">'+nf(r.km)+'</td>'+cel('jo','Jornada')+cel('ct','Conducción')+cel('cc','Continua')+cel('dd','Desc. diario')+cel('dn','Desc. nocturno')+cel('dm','Desc. máx.')+'<td style="min-width:270px">'+res+'</td></tr>'};
+  const bt=(k,t,n)=>'<button class="btn s'+(FV===k?' on':'')+'" aria-pressed="'+(FV===k)+'" onclick="verF(\''+k+'\')">'+t+' ('+n+')</button>';
+  $('ficha').innerHTML='<h2>'+esc(uno)+' — detalle día por día</h2><p class="sub">'+(c||'Sin excesos en el período.')+'</p><div class="ley">'+bt('todas','Todas',l.length)+bt('con','Con desvíos',con.length)+bt('sin','Sin desvíos registrados',sin.length)+'</div><p class="sub">La celda marcada es el valor que no cumplió la regla, con el color de su situación. El control automático empezó el '+fd(auto)+': las jornadas anteriores dicen "Sin desvío registrado" porque se controlaban a mano.</p><div class="tw"><table class="resp"><thead><tr><th>Fecha</th><th>Unidad</th><th>Km</th><th>Jornada</th><th>Conducción</th><th>Continua</th><th>Desc. diario</th><th>Desc. nocturno</th><th>Desc. máx.</th><th>Control</th></tr></thead><tbody>'+(v.map(fila).join('')||'<tr><td colspan="10" class="vacio">Sin jornadas para este filtro</td></tr>')+'</tbody></table></div>'}
 function insuf(R){return Object.entries(grupo(R,r=>r.m+'|'+r.ch)).map(([k,a])=>({m:k.slice(0,7),ch:k.slice(8),h:sumH(a)}))}
 function ciclos(){const o={};Object.entries(grupo(D.f,r=>r.ch)).forEach(([c,a])=>{a=a.slice().sort((x,y)=>x.f.localeCompare(y.f));let dias=[],t=[];a.forEach((r,i)=>{if(r.ca===null)return;dias.push(r.f);const s=i<a.length-1?a[i+1].ca:null;if(s===null||s<r.ca){if(dias.some(enP))t.push(r.ca);dias=[]}});if(t.length)o[c]=media(t)});return Object.entries(o).map(([k,v])=>({k,v,t:hm(v)})).sort((a,b)=>b.v-a.v)}
 const RK=[['Km por chofer',a=>sumK(a),x=>nf(x),C.B],['Horas por chofer',a=>sumH(a),x=>nf(x)+' h',C.G],['Horas acumuladas promedio por ciclo',null,null,C.V],['Conducción continua promedio',a=>media(sinFalla(a).map(r=>r.cc)),hm,C.O],['Descanso máximo promedio',a=>media(sinFalla(a).map(r=>r.dm)),hm,C.V],['Descanso diario promedio',a=>media(sinFalla(a).map(r=>r.dd)),hm,C.G],['Descanso nocturno promedio',a=>media(sinFalla(a).map(r=>r.dn)),hm,'#C08A2F'],['Velocidad promedio (km/h)',vel,x=>nf(x,1),'#2FA8A8'],['Jornada promedio (días de más de 6 h de conducción)',a=>media(sinFalla(a).filter(r=>r.ct>360).map(r=>r.jo)),hm,C.A]];
 function vCho(P,R){const S=sinFalla(R),v=vel(R),uno=F.ch.size===1?[...F.ch][0]:'',Q=sinFalla(P),I=insuf(R),bad=I.filter(x=>x.h<100).sort((a,b)=>b.m.localeCompare(a.m)||a.h-b.h);
   const cmp=(f,a)=>uno?'flota: '+f(a):'';const pr=(a,k)=>media(a.map(r=>r[k])),j6=a=>media(a.filter(r=>r.ct>360).map(r=>r.jo));
-  kpis('kCho',[['Km totales',nf(sumK(R))],['Horas de conducción',nf(sumH(R),1)],['Velocidad promedio',v===null?'—':nf(v,1)+' km/h',cmp(a=>nf(vel(a)||0,1),P)],['Continuo promedio',hm(pr(S,'cc')),cmp(a=>hm(pr(a,'cc')),Q)],['Jornada promedio',hm(j6(S)),uno?cmp(a=>hm(j6(a)),Q):'días de más de 6 h de conducción'],['Descanso máx. promedio',hm(pr(S,'dm')),cmp(a=>hm(pr(a,'dm')),Q)],['Descanso diario promedio',hm(pr(S,'dd')),cmp(a=>hm(pr(a,'dd')),Q)],['Descanso nocturno promedio',hm(pr(S,'dn')),cmp(a=>hm(pr(a,'dn')),Q)],['Meses con 100 h o más',I.length?Math.round((I.length-bad.length)/I.length*100)+' %':'—',I.length-bad.length+' de '+I.length]]);
-  if(uno){const x=D.excesos.filter(e=>e.chofer===uno&&enP(e.fecha)),ef=grupo(x,e=>e.fila);const l=R.slice().sort((a,b)=>b.f.localeCompare(a.f)||b.fila-a.fila);const c=Object.entries(grupo(x,e=>e.sit)).map(([k,a])=>tag(k+': '+a.length,k)).join(' ');
-    $('ficha').innerHTML='<h2>'+esc(uno)+' — detalle día por día</h2><p class="sub">'+l.length+' jornadas. '+(c||'Sin excesos en el período.')+'</p><div class="tw"><table class="resp"><thead><tr><th>Fecha</th><th>Unidad</th><th>Km</th><th>Jornada</th><th>Conducción</th><th>Continua</th><th>Desc. diario</th><th>Desc. nocturno</th><th>Desc. máx.</th><th>Excesos</th></tr></thead><tbody>'+l.map(r=>'<tr><td class="nw"><b>'+fd(r.f)+'</b></td><td class="nw" data-l="Unidad">'+esc(r.ve)+'</td>'+[['Km',nf(r.km)],['Jornada',hm(r.jo)],['Conducción',hm(r.ct)],['Continua',hm(r.cc)],['Desc. diario',hm(r.dd)],['Desc. nocturno',hm(r.dn)],['Desc. máx.',hm(r.dm)]].map(z=>'<td class="num" data-l="'+z[0]+'">'+z[1]+'</td>').join('')+'<td>'+(ef[r.fila]||[]).map(e=>'<button class="btn s" style="margin:1px 0;text-align:left" onclick="abrirRev('+D.excesos.indexOf(e)+')">'+esc(e.tipo)+' · '+esc(e.sit)+'</button>').join('<br>')+'</td></tr>').join('')+'</tbody></table></div>'}
+  kpis('kCho',[['Km totales',nf(sumK(R))],['Horas de conducción',nf(sumH(R),1)],['Velocidad promedio',v===null?'—':nf(v,1)+' km/h',cmp(a=>nf(vel(a)||0,1),P)],['Continuo promedio',hm(pr(S,'cc')),cmp(a=>hm(pr(a,'cc')),Q)],['Jornada promedio',hm(j6(S)),uno?cmp(a=>hm(j6(a)),Q):'días de más de 6 h de conducción'],['Descanso máx. promedio',hm(pr(S,'dm')),cmp(a=>hm(pr(a,'dm')),Q)],['Descanso diario promedio',hm(pr(S,'dd')),cmp(a=>hm(pr(a,'dd')),Q)],['Descanso nocturno promedio',hm(pr(S,'dn')),cmp(a=>hm(pr(a,'dn')),Q)],['Meses con 100 h o más',I.length?Math.round((I.length-bad.length)/I.length*100)+' %':'—',I.length-bad.length+' de '+I.length],kpiD(R)]);
+  if(uno)ficha(uno,R);
   else $('ficha').innerHTML='<h2>Detalle día por día</h2><p class="sub" style="margin:0">Elegí un chofer en el filtro de arriba, o tocá su barra, para ver sus jornadas, sus excesos y la comparación con la flota.</p>';
+  evoD('cCd2','nCd2',P);
   mensual('cEvo',D.f.filter(r=>enC(r.ch)));
   $('gCho').innerHTML=RK.map((k,i)=>'<div class="card"><h2>'+k[0]+'</h2><p class="sub">'+(i===2?'Ciclos con al menos un día en el período.':'Tocá un chofer para filtrar.')+'</p><div class="bars" id="rk'+i+'"></div></div>').join('');
   RK.forEach((k,i)=>barras('rk'+i,i===2?ciclos():porCh(P,k[1],k[2]),k[3],tocarCh,en));
@@ -324,7 +366,7 @@ async function verCiclo(){const b=$('rCicB'),x=cur;b.disabled=true;b.textContent
   $('rCic').innerHTML='<div class="tw" style="max-height:300px"><table><thead><tr>'+['Inicio','Fin','Unidad','Km','Conducción','Continua','Desc. diario','Desc. nocturno','Desc. máx.','Acumulada','Pendiente'].map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+j.filas.map(f=>'<tr'+(f.sel?' class="sel"':'')+'><td class="nw">'+f.inicio+'</td><td class="nw">'+f.fin+'</td><td class="nw">'+esc(f.vehiculo)+'</td><td class="num">'+nf(f.km)+'</td>'+['ct','cc','dd','dn','dm','ca','dp'].map(k=>'<td class="num">'+hm(f[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p class="sub" style="margin:4px 0 0">En rojo, la jornada del exceso. Jornadas del ciclo: '+j.filas.length+'.</p>'}catch(e){err(e)}finally{b.disabled=false;b.textContent='Ver jornadas del ciclo'}}
 async function guardarRev(){const x=cur,v=document.querySelector('[name=vd]:checked'),t=$('rCom').value.trim();if(!v){$('rErr').textContent='Elegí un veredicto';return}if(!t){$('rErr').textContent='Escribí la justificación';return}
   const b=$('rOk');b.disabled=true;b.textContent='Guardando…';$('rErr').textContent='';
-  try{const j=await apiPost({action:'revisar',clave:x.clave,veredicto:v.value,comentario:t});D.excesos.filter(e=>e.clave===j.clave).forEach(e=>{Object.assign(e,{revisado:true,veredicto:j.veredicto,comentario:j.comentario,por:j.por,cuando:j.cuando});e.sit=situacion(e)});
+  try{const j=await apiPost({action:'revisar',clave:x.clave,veredicto:v.value,comentario:t});D.excesos.filter(e=>e.clave===j.clave).forEach(e=>{Object.assign(e,{revisado:true,veredicto:j.veredicto,comentario:j.comentario,por:j.por,cuando:j.cuando});e.sit=situacion(e)});D.ver=(D.ver||0)+1;
     const fa=new Set(D.excesos.filter(e=>e.sit==='Falla satelital').map(e=>e.fila));D.f.forEach(r=>r.fa=fa.has(r.fila)?1:0);cerrarRev();pintar();toast('Veredicto guardado','ok')}catch(e){if(!(e instanceof Silencio))$('rErr').textContent=e.message}
   b.disabled=false;b.textContent='Guardar veredicto'}
 
