@@ -91,7 +91,7 @@ table.resp thead{display:none}table.resp,table.resp tbody,table.resp tr,table.re
   <div id="fbar">
     <div class="card filtros">
       <div class="ms" id="msCh"></div>
-      <select id="fPre" aria-label="Período"><option value="todo">Todo (desde 2025)</option><option value="mes">Último mes con datos</option><option value="ant">Mes anterior</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option><option value="2026">Año 2026</option><option value="2025">Año 2025</option><option value="">Personalizado</option></select>
+      <select id="fPre" aria-label="Período"><option value="d2026">Desde 2026</option><option value="todo">Todo (desde 2025)</option><option value="mes">Último mes con datos</option><option value="ant">Mes anterior</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option><option value="12">Últimos 12 meses</option><option value="2026">Año 2026</option><option value="2025">Año 2025</option><option value="">Personalizado</option></select>
       <label class="fe">Desde <input type="date" id="fD"></label><label class="fe">Hasta <input type="date" id="fH"></label>
       <button class="btn" onclick="limpiar()">Limpiar</button><span class="fin" id="fInfo"></span>
     </div>
@@ -235,7 +235,7 @@ async function cargarDatos(){$('carga').classList.add('on');
   try{const j=await apiGet({action:'datos'});
     j.f=j.filas.map(r=>({ch:j.choferes[r[0]],f:r[1],m:r[1].slice(0,7),km:r[2],ct:r[3],cc:r[4],jo:r[5],dm:r[6],ca:r[7],dd:r[8],dn:r[9],ve:r[10]<0?'':j.vehiculos[r[10]],fa:r[11],fila:r[12]}));
     j.excesos.forEach(x=>{x.m=x.fecha.slice(0,7);x.sit=situacion(x)});j.ch0=j.choferes;j.choferes=j.choferes.slice().sort((a,b)=>a.localeCompare(b,'es'));
-    const primera=!D;D=j;if(primera){armarMs();preset('todo')}else pintar()}catch(e){err(e)}
+    const primera=!D;D=j;if(primera){armarMs();preset(INICIO)}else pintar()}catch(e){err(e)}
   $('carga').classList.remove('on')}
 const situacion=x=>x.revisado?(x.veredicto==='Exceso'?'Exceso confirmado':x.veredicto):x.tol?'Dentro de tolerancia':'Pendiente';
 
@@ -247,16 +247,17 @@ function armarMs(){$('msCh').innerHTML='<button class="msb" id="msB" type="butto
   $('msQ').oninput=()=>{const q=$('msQ').value.toLowerCase();[...$('msL').children].forEach(l=>l.style.display=l.textContent.toLowerCase().includes(q)?'':'none')}}
 document.addEventListener('click',()=>{$('uMenu').classList.remove('on');$('msP')&&$('msP').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){cerrarRev();$('uMenu').classList.remove('on');$('msP')&&$('msP').classList.remove('on')}});
+const INICIO='d2026'; // período con el que arranca el tablero
 function preset(p){const u=D.ultima.slice(0,7);$('fPre').value=p;if(p==='')return;
-  if(p==='todo'){F.d='';F.h=''}else if(p==='mes'){F.d=u+'-01';F.h=finMes(u)}else if(p==='ant'){const a=masMes(u,-1);F.d=a+'-01';F.h=finMes(a)}else if(p.length===4){F.d=p+'-01-01';F.h=p+'-12-31'}else{F.d=masMes(u,1-Number(p))+'-01';F.h=finMes(u)}pintar()}
+  if(p==='todo'){F.d='';F.h=''}else if(p[0]==='d'){F.d=p.slice(1)+'-01-01';F.h=''}else if(p==='mes'){F.d=u+'-01';F.h=finMes(u)}else if(p==='ant'){const a=masMes(u,-1);F.d=a+'-01';F.h=finMes(a)}else if(p.length===4){F.d=p+'-01-01';F.h=p+'-12-31'}else{F.d=masMes(u,1-Number(p))+'-01';F.h=finMes(u)}pintar()}
 $('fPre').onchange=e=>preset(e.target.value);
 $('fD').onchange=e=>{F.d=e.target.value;$('fPre').value='';pintar()};$('fH').onchange=e=>{F.h=e.target.value;$('fPre').value='';pintar()};
-function limpiar(){F.ch.clear();F.tipo='';F.sit='';preset('todo')}
+function limpiar(){F.ch.clear();F.tipo='';F.sit='';preset(INICIO)}
 function tocarCh(c){if(F.ch.size===1&&F.ch.has(c))F.ch.clear();else F.ch=new Set([c]);pintar();if(V==='cho')window.scrollTo(0,0)}
-function tocarMes(m){if(F.d===m+'-01'&&F.h===finMes(m))return preset('todo');F.d=m+'-01';F.h=finMes(m);$('fPre').value='';pintar()}
+function tocarMes(m){if(F.d===m+'-01'&&F.h===finMes(m))return preset(INICIO);F.d=m+'-01';F.h=finMes(m);$('fPre').value='';pintar()}
 const enP=f=>(!F.d||f>=F.d)&&(!F.h||f<=F.h), enC=c=>!F.ch.size||F.ch.has(c);
 function quitar(k){if(k==='ch')F.ch.clear();else if(k==='p')return preset('todo');else F[k]='';pintar()}
-function chips(){const a=[];if(F.ch.size)a.push(['ch',F.ch.size===1?[...F.ch][0]:F.ch.size+' choferes']);if(F.d||F.h)a.push(['p',(F.d?fd(F.d):'inicio')+' al '+(F.h?fd(F.h):'hoy')]);if(V==='exc'){if(F.sit)a.push(['sit',F.sit]);if(F.tipo)a.push(['tipo',F.tipo])}
+function chips(){const a=[];if(F.ch.size)a.push(['ch',F.ch.size===1?[...F.ch][0]:F.ch.size+' choferes']);if(F.d||F.h)a.push(['p',F.d&&F.h?fd(F.d)+' al '+fd(F.h):F.d?'Desde el '+fd(F.d):'Hasta el '+fd(F.h)]);if(V==='exc'){if(F.sit)a.push(['sit',F.sit]);if(F.tipo)a.push(['tipo',F.tipo])}
   $('chips').innerHTML=a.map(x=>'<button class="chip" onclick="quitar(\''+x[0]+'\')">'+esc(x[1])+' ✕</button>').join('')}
 
 /* ----- navegación ----- */
@@ -281,7 +282,7 @@ function mensual(id,R,click){const g=grupo(R,r=>r.m),ms=Object.keys(g).sort();co
 /* ----- Cumplimiento del descanso diurno ----- */
 const META=95, MIN_DESC=40; // meta en %; 45 min con 5 de tolerancia
 const evalD=r=>r.ct>360&&r.dd!==null&&!r.fa, okD=r=>r.dd>=MIN_DESC||noExc().has(r.fila);
-let _ne=null;function noExc(){if(_ne&&_ne.d===D&&_ne.v===D.ver)return _ne.s;_ne={d:D,v:D.ver,s:new Set(D.excesos.filter(e=>/^Descanso diario/.test(e.tipo)&&e.revisado&&e.veredicto==='No es exceso').map(e=>e.fila))};return _ne.s}
+let _ne=null;function noExc(){if(_ne&&_ne.d===D&&_ne.v===D.ver)return _ne.s;_ne={d:D,v:D.ver,s:new Set(D.excesos.filter(e=>/^Descanso diario/.test(e.tipo)&&e.revisado&&(e.veredicto==='No es exceso'||e.veredicto==='Autorizado')).map(e=>e.fila))};return _ne.s}
 function cump(a){const n=a.filter(evalD),b=n.filter(r=>!okD(r)).length;return{n:n.length,b,p:n.length?(n.length-b)/n.length*100:null}}
 const colM=p=>p>=META?C.G:p>=90?C.A:C.R;
 function evoD(id,nota,P){const uno=F.ch.size>0,nom=F.ch.size===1?[...F.ch][0]:F.ch.size+' choferes',g=grupo(P,r=>r.m),ms=Object.keys(g).sort(),R=m=>cump(g[m].filter(r=>enC(r.ch))),v=ms.map(R),fl=ms.map(m=>cump(g[m]));
@@ -292,7 +293,7 @@ function evoD(id,nota,P){const uno=F.ch.size>0,nom=F.ch.size===1?[...F.ch][0]:F.
 function barrasD(P){const a=Object.entries(grupo(P,r=>r.ch)).map(([k,z])=>({k,...cump(z)})).filter(x=>x.n).sort((x,y)=>y.p-x.p||y.n-x.n),el=$('bCd'),hay=a.some(x=>en(x.k));
   el.innerHTML=a.map((x,i)=>'<button class="bar'+(hay?en(x.k)?' sel':' off':'')+'" data-i="'+i+'" title="'+esc(x.k)+': '+nf(x.p,1)+' %, '+x.b+' incumplidas de '+x.n+' jornadas"><span class="n">'+esc(x.k)+'</span><span class="t"><span class="f" style="width:'+x.p+'%;background:'+colM(x.p)+'"></span><span class="mt" style="left:'+META+'%"></span></span><span class="x">'+nf(x.p,1)+' %</span><span class="j"><b>'+x.b+'</b> de '+x.n+' jorn.</span></button>').join('')||'<div class="vacio">Sin jornadas evaluadas para este filtro</div>';
   el.onclick=e=>{const b=e.target.closest('.bar');if(b)tocarCh(a[+b.dataset.i].k)};
-  $('regCd').textContent='Se evalúan las jornadas con más de 6 h de conducción. Cumple la que tiene 45 minutos de descanso o más, con 5 de tolerancia (desde 40). No entran las que tienen "Falla satelital"; "No es exceso" cuenta como cumplida y "Autorizado", como incumplida.'}
+  $('regCd').textContent='Se evalúan las jornadas con más de 6 h de conducción. Cumple la que tiene 45 minutos de descanso o más, con 5 de tolerancia (desde 40). No entran las que tienen "Falla satelital"; "No es exceso" y "Autorizado" cuentan como cumplidas.'}
 const kpiD=R=>{const x=cump(R);return ['Cumplimiento descanso diurno',x.p===null?'—':nf(x.p,1)+' %',x.p===null?'':(x.p>=META?'✓ En la meta':'Por debajo de la meta')+' ('+META+' %) · '+nf(x.b)+' incumplidas de '+nf(x.n),x.p===null?'':x.p>=META?'#157a5a':x.p>=90?'#a86400':C.R]};
 
 /* ----- 1. Conducción y Km ----- */
